@@ -2,8 +2,12 @@ import api from "../api";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 export interface CompletedGamePlayer {
+  gameBoardMemberId?: number;
+  id?: number;
   name: string;
   tag: string;
+  level?: string;
+  gender?: string;
   team?: "A" | "B";
 }
 
