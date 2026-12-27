@@ -19,7 +19,7 @@ import {
   deleteExercise,
 } from "../../../api/exercise/exercises";
 import { cancelByLeader } from "../../../api/exercise/participants";
-import { useGetGameHostCandidates } from "../../../api/game/game";
+import { getGameBoard } from "../../../api/game/board";
 import type {
   ExerciseDetailResponse,
   CancelSelfResponse,
@@ -27,7 +27,7 @@ import type {
 import useUserStore from "../../../store/useUserStore";
 import { MyExerciseDetailSkeleton } from "./MyExerciseDetailSkeleton";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChatWithDrawnModal } from "@/components/chat/ChatWithDrawnModal";
 
 export const MyExerciseDetail = () => {
@@ -39,13 +39,15 @@ export const MyExerciseDetail = () => {
   const { exerciseId } = useParams<{ exerciseId: string }>();
   const exerciseIdNumber = Number(exerciseId);
 
-  const { data: hostData } = useGetGameHostCandidates(exerciseIdNumber);
-  const currentUserHostInfo = hostData?.participants?.find(
-    (p) => p.participantId === user?.memberId
-  );
-  const isGameHost = currentUserHostInfo?.isGameHost ?? false;
-
   const [detail, setDetail] = useState<ExerciseDetailResponse | null>(null);
+
+  // 게임 진행자 여부는 일반 멤버도 조회할 수 있는 게임판 API로 판단한다.
+  const gameBoardId = detail?.gameBoardId;
+  const { data: isGameHost = false, refetch: refetchGameHost } = useQuery({
+    queryKey: ["gameBoardHost", gameBoardId],
+    queryFn: async () => (await getGameBoard(gameBoardId!)).isGameHost ?? false,
+    enabled: !!gameBoardId,
+  });
   const [members, setMembers] = useState<MemberProps[]>([]);
   // const [participantsCount, setParticipantsCount] = useState(0);
 
@@ -204,7 +206,10 @@ export const MyExerciseDetail = () => {
         }
         onRefreshClick={
           activeTab === "game"
-            ? () => setGameRefreshSignal(n => n + 1)
+            ? () => {
+              setGameRefreshSignal(n => n + 1);
+              refetchGameHost();
+            }
             : undefined
         }
         refreshing={isGameRefreshing}
