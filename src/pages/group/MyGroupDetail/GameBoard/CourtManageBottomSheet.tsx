@@ -52,7 +52,9 @@ export const CourtManageBottomSheet = ({
   };
 
   const handleSave = () => {
-    onSave(items);
+    // "추가하기"로 확정하지 않은 입력값도 함께 저장한다.
+    const pending = isAdding ? newLabel.trim() : "";
+    onSave(pending ? [...items, { courtName: pending }] : items);
     onClose();
   };
 
