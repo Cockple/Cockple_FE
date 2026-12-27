@@ -7,6 +7,7 @@ import type { Place } from "@/pages/location/LocationSearchPage";
 import { ProgressBar } from "@/components/common/ProgressBar";
 import Marker from "@/assets/icons/map_marker.svg?url";
 import { transformPlaceToPayload } from "@/utils/address";
+import { returnFromLocationSearch } from "@/utils/locationReturn";
 import { postMyProfileLocation } from "@/api/member/my";
 import { loadKakaoMap } from "@/utils/loadKakaoMap";
 
@@ -36,9 +37,9 @@ export const LocationMapPage = () => {
 
     if (mode === "call-api") {
       await postMyProfileLocation(payload);
-      navigate(returnPath);
+      returnFromLocationSearch(navigate, returnPath);
     } else {
-      navigate(returnPath, {
+      returnFromLocationSearch(navigate, returnPath, {
         state: { selectedPlace: place },
       });
     }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { PageHeader } from "../../components/common/system/header/PageHeader";
 import CustomWeekly from "../../components/home/CustomWeekly";
 import { Exercise_M } from "../../components/common/contentcard/Exercise_M";
@@ -33,6 +34,7 @@ const getTodayString = () => {
 
 export const RecommendPage = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack();
 
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [sortOption, setSortOption] = useState("최신순");
@@ -213,7 +215,7 @@ export const RecommendPage = () => {
 
   return (
     <div className="flex flex-col gap-2 -mx-4 px-4 bg-white">
-      <PageHeader title="운동 추천" onBackClick={() => navigate("/")} />
+      <PageHeader title="운동 추천" onBackClick={() => goBack("/")} />
       <div className="flex flex-col gap-3">
         <div className="w-full h-17">
           {processedWeeks && (

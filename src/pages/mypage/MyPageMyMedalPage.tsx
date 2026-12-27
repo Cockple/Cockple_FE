@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { PageHeader } from "../../components/common/system/header/PageHeader";
 import Grad_GR400_L from "../../components/common/Btn_Static/Text/Grad_GR400_L";
 import { MyMedal } from "../../components/common/contentcard/MyMedal";
@@ -19,6 +20,7 @@ interface MedalUIItem {
 
 const MyPageMyMedalPage = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack();
   const [isLoading, setIsLoading] = useState(true);
 
   const [medalData, setMedalData] = useState<{
@@ -69,7 +71,7 @@ const MyPageMyMedalPage = () => {
   };
 
   const onBackClick = () => {
-    navigate("/myPage");
+    goBack("/myPage");
   };
 
   if (isLoading) {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useSafeBack } from "./useSafeBack";
 import {
   getMyProfile,
   getMyProfileLocations,
@@ -17,7 +18,7 @@ import {
 import type { UserAddress } from "@/api/member/my";
 
 export const useMyPageEdit = () => {
-  const navigate = useNavigate();
+  const goBack = useSafeBack();
   const location = useLocation();
   const selectedPlace = location.state?.selectedPlace as UserAddress | undefined;
 
@@ -105,7 +106,12 @@ export const useMyPageEdit = () => {
           isMainAddr: false
       }];
     });
-    window.history.replaceState({}, document.title, window.location.pathname);
+    // 라우터의 히스토리 정보(idx 등)는 유지하고 전달받은 선택 위치(state)만 비운다.
+    window.history.replaceState(
+      { ...window.history.state, usr: null },
+      document.title,
+      window.location.pathname,
+    );
   }, [selectedPlace]);
 
 
@@ -188,13 +194,13 @@ export const useMyPageEdit = () => {
     if (isDataChanged()) {
       setIsModalOpen(true);
     } else {
-      navigate("/myPage");
+      goBack("/myPage");
     }
   };
 
   const handleConfirmLeave = () => {
     setIsModalOpen(false);
-    navigate("/myPage");
+    goBack("/myPage");
   };
 
   const handleCancelLeave = () => setIsModalOpen(false);
@@ -232,7 +238,7 @@ export const useMyPageEdit = () => {
 
       await patchMyProfile(payload);
       alert("프로필이 성공적으로 수정되었습니다.");
-      navigate("/myPage");
+      goBack("/myPage");
     } catch (err) {
       console.error(err);
       alert("프로필 수정 실패");

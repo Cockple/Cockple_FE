@@ -16,13 +16,11 @@ import ArrowDown from "@/assets/icons/arrow_down.svg?url";
 import Medal_1 from "../../assets/icons/medal_1.svg?react";
 import Medal_2 from "../../assets/icons/medal_2.svg?react";
 import Medal_3 from "../../assets/icons/medal_3.svg?react";
-import { useNavigate } from "react-router-dom";
 
 import { FORM_OPTIONS, LEVEL_OPTIONS } from "../../utils/MyPageConstants";
 
 export const MyPageMedalAddPage = () => {
   const { state, actions } = useContestRecord();
-  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<{ getDueString: () => string }>(null);
@@ -49,7 +47,7 @@ export const MyPageMedalAddPage = () => {
       <div className="flex-shrink-0 sticky top-0 z-20 bg-white ">
         <PageHeader 
           title={state.isEditMode ? "대회 기록 수정하기" : "대회 기록 추가하기"} 
-          onBackClick={() => navigate("/mypage/mymedal")} 
+          onBackClick={actions.onBackClick} 
         />
         {state.isModalOpen && (
           <div className="fixed inset-0 flex justify-center items-center z-50">

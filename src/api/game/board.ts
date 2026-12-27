@@ -37,6 +37,7 @@ export interface GameBoardResponse {
   courtCount: number; // 0이면 코트 생성 화면 분기
   courts: GameBoardCourt[];
   waitings: GameBoardWaiting[];
+  isGameHost?: boolean; // 조회한 사용자가 게임 진행자인지 여부
 }
 
 export const getGameBoard = async (

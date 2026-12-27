@@ -1,6 +1,7 @@
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 import SearchFieldBtn from "./Search_Filed/SearchFieldBtn";
+import { rememberLocationOrigin } from "@/utils/locationReturn";
 import Circle_Red from "@/assets/icons/cicle_s_red.svg?url";
 import SearchIcon from "@/assets/icons/search.svg?url";
 
@@ -25,6 +26,7 @@ export const LocationField = ({
   const location = useLocation();
 
   const handleClick = () => {
+    rememberLocationOrigin(returnPath || location.pathname);
     navigate("/location/search", {
       state: {
         returnPath: returnPath || location.pathname,
