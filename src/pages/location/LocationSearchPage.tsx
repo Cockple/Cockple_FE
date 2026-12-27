@@ -12,6 +12,7 @@ import { ProgressBar } from "../../components/common/ProgressBar";
 import useUserStore from "../../store/useUserStore";
 import { postMyProfileLocation } from "../../api/member/my";
 import { transformPlaceToPayload } from "../../utils/address";
+import { returnFromLocationSearch } from "@/utils/locationReturn";
 
 export interface Place {
   place_name: string;
@@ -151,11 +152,10 @@ export const LocationSearchPage = () => {
     const payload = transformPlaceToPayload(place);
 
     if (mode === "call-api") {
-      // api 요청
       await postMyProfileLocation(payload);
-      navigate(returnPath);
+      returnFromLocationSearch(navigate, returnPath);
     } else {
-      navigate(returnPath, {
+      returnFromLocationSearch(navigate, returnPath, {
         state: { selectedPlace: place },
       });
     }

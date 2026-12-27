@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useSafeBack } from "./useSafeBack";
 import { useForm } from "react-hook-form";
 import {
   postMyContestRecord,
@@ -20,6 +21,7 @@ import {
 
 export const useContestRecord = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack();
   const location = useLocation();
   const { register, setValue } = useForm();
 
@@ -232,7 +234,13 @@ export const useContestRecord = () => {
         const newId = isEditMode
           ? contestId
           : resData.contestId || resData.data?.contestId;
-        navigate(`/mypage/mymedal/${newId}`, { replace: true });
+        if (isEditMode) {
+          // 상세 → 수정으로 들어온 경우, 수정 페이지를 빼고 상세로 돌아가야
+          // 뒤로가기 때 수정 페이지나 중복된 상세가 다시 뜨지 않는다.
+          goBack(`/mypage/mymedal/${newId}`);
+        } else {
+          navigate(`/mypage/mymedal/${newId}`, { replace: true });
+        }
       } else {
         alert("저장에 실패했습니다: " + response.message);
       }
@@ -242,7 +250,7 @@ export const useContestRecord = () => {
     }
   };
 
-  const onBackClick = () => navigate("/mypage/mymedal");
+  const onBackClick = () => goBack("/mypage/mymedal");
 
   return {
     state: {

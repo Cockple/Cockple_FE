@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import { PageHeader } from "../../components/common/system/header/PageHeader";
 import Btn_Static from "../../components/common/Btn_Static/Btn_Static";
 import Search from "../../assets/icons/search.svg?react";
@@ -20,6 +21,7 @@ export const MyPageEditLocationPage = ({
   initialLocationValue = "",
 }: MyPageEditLocationPageProps) => {
   const navigate = useNavigate();
+  const goBack = useSafeBack();
 
   const [searchText, setSearchText] = useState(initialLocationValue);
   const [searchResults, setSearchResults] = useState<LocationItem[]>([]);
@@ -45,7 +47,7 @@ export const MyPageEditLocationPage = ({
   };
 
   const handleBackClick = () => {
-    navigate("/mypage/edit");
+    goBack("/mypage/edit");
   };
 
   const handleRegisterLocation = () => {

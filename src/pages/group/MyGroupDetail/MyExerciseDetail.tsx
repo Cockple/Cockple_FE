@@ -28,6 +28,7 @@ import useUserStore from "../../../store/useUserStore";
 import { MyExerciseDetailSkeleton } from "./MyExerciseDetailSkeleton";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSafeBack } from "../../../hooks/useSafeBack";
 import { ChatWithDrawnModal } from "@/components/chat/ChatWithDrawnModal";
 
 export const MyExerciseDetail = () => {
@@ -35,6 +36,7 @@ export const MyExerciseDetail = () => {
   const { user } = useUserStore();
 
   const queryClient = useQueryClient();
+  const goBack = useSafeBack();
 
   const { exerciseId } = useParams<{ exerciseId: string }>();
   const exerciseIdNumber = Number(exerciseId);
@@ -83,9 +85,9 @@ export const MyExerciseDetail = () => {
     setActiveTab(value);
     const returnPathQuery = returnPath !== -1 ? `?returnPath=${returnPath}` : "";
     if (value === "finished") {
-      window.history.replaceState(null, "", `/Group/MyGroup/Detail/Exercise_Detail/EndGame/${exerciseIdNumber}${returnPathQuery}`);
+      window.history.replaceState(window.history.state, "", `/Group/MyGroup/Detail/Exercise_Detail/EndGame/${exerciseIdNumber}${returnPathQuery}`);
     } else {
-      window.history.replaceState(null, "", `/group/Mygroup/MyExerciseDetail/${exerciseIdNumber}${returnPathQuery}`);
+      window.history.replaceState(window.history.state, "", `/group/Mygroup/MyExerciseDetail/${exerciseIdNumber}${returnPathQuery}`);
     }
   };
 
@@ -213,10 +215,13 @@ export const MyExerciseDetail = () => {
             : undefined
         }
         refreshing={isGameRefreshing}
-        onBackClick={() => {
-          if (returnPath === -1) navigate(-1);
-          else navigate(returnPath);
-        }}
+        onBackClick={() =>
+          goBack(
+            typeof returnPath === "string" && returnPath.startsWith("/")
+              ? returnPath
+              : "/",
+          )
+        }
       />
 
       <TabSelector
@@ -432,7 +437,7 @@ export const MyExerciseDetail = () => {
                 const res = await deleteExercise(Number(exerciseId));
                 if (res.success) {
                   alert("운동이 삭제되었습니다.");
-                  navigate(`/myPage/myexercise`);
+                  navigate(`/myPage/myexercise`, { replace: true });
                 } else {
                   alert(res.message || "운동 삭제 실패");
                 }
