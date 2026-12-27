@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination } from "swiper/modules";
 import { useNavigate, useParams } from "react-router-dom";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import "swiper/css";
 import "swiper/css/pagination";
 import { PageHeader } from "../../components/common/system/header/PageHeader";
@@ -31,6 +32,7 @@ interface MedalDetail {
 
 export const MyPageMedalDetailPage = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack();
   const params = useParams<{ memberId?: string; contestId?: string; contentId?: string }>();
   const memberId = params.memberId;
   const [medalDetail, setMedalDetail] = useState<MedalDetail | null>(null);
@@ -142,7 +144,7 @@ export const MyPageMedalDetailPage = () => {
   }
 
   const onBackClick = () => {
-    navigate("/mypage/mymedal");
+    goBack("/mypage/mymedal");
   };
 
   const displayImages = medalDetail.photo?.length ? medalDetail.photo : [None_Error];
@@ -281,7 +283,7 @@ export const MyPageMedalDetailPage = () => {
               try {
                 await deleteContestRecord(Number(contentId));
                 setIsDeleteModalOpen(false);
-                navigate("/mypage/mymedal");
+                goBack("/mypage/mymedal");
               } catch (error) {
                 console.error("삭제 실패", error);
                 alert("삭제하지 못했습니다. 다시 시도해주세요");

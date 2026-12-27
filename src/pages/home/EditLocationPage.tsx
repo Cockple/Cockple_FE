@@ -5,6 +5,7 @@ import { PageHeader } from "../../components/common/system/header/PageHeader";
 import { Location } from "../../components/common/contentcard/Location";
 import Grad_GR400_L from "../../components/common/Btn_Static/Text/Grad_GR400_L";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useSafeBack } from "../../hooks/useSafeBack";
 import {
   deleteAddress,
   getMyProfileLocations,
@@ -12,6 +13,7 @@ import {
   type UserAddress,
 } from "../../api/member/my";
 import { CautionModalLocation } from "../../components/home/CautionModalLocation";
+import { rememberLocationOrigin } from "@/utils/locationReturn";
 
 export const EditLocationPage = () => {
   const [edit, setEdit] = useState(false);
@@ -19,6 +21,7 @@ export const EditLocationPage = () => {
   const [locationList, setLocationList] = useState<UserAddress[]>([]);
   const [modal, setModal] = useState(false);
   const navigate = useNavigate();
+  const goBack = useSafeBack();
   const location = useLocation();
 
   const handleDelete = async (id: number) => {
@@ -34,7 +37,7 @@ export const EditLocationPage = () => {
 
   const onClickEdit = async () => {
     await setMainAddress(Number(selectedId));
-    navigate("/");
+    goBack("/");
   };
 
   useEffect(() => {
@@ -60,6 +63,7 @@ export const EditLocationPage = () => {
     if (locationList.length >= 5) {
       setModal(true);
     } else {
+      rememberLocationOrigin(location.pathname);
       navigate("/location/search", {
         state: {
           returnPath: location.pathname,
@@ -76,7 +80,7 @@ export const EditLocationPage = () => {
 
   return (
     <div className="flex flex-col pb-27">
-      <PageHeader title="위치 수정하기" onBackClick={() => navigate("/")} />
+      <PageHeader title="위치 수정하기" onBackClick={() => goBack("/")} />
 
       <div className="flex flex-col mt-5 gap-8">
         <div className="relative">

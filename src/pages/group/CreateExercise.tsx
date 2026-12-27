@@ -14,7 +14,6 @@ import {
   useLocation,
   useNavigate,
   useParams,
-  useSearchParams,
 } from "react-router-dom";
 import { Location } from "../../components/common/contentcard/Location";
 import WeeklyCalendar from "../../components/common/Date_Time/WeeklyCalendar";
@@ -30,9 +29,13 @@ import { useExerciseEditDetail } from "../../api/exercise/useExerciseEditDetail"
 import { updateExerciseApi } from "../../api/exercise/updateExerciseApi";
 import type { AxiosError } from "axios";
 import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSafeBack } from "../../hooks/useSafeBack";
 
 export const CreateExercise = () => {
   const navigate = useNavigate();
+  const goBack = useSafeBack();
+  const queryClient = useQueryClient();
   const location = useLocation();
   const { addExercise } = useMyExerciseStore();
 
@@ -61,8 +64,6 @@ export const CreateExercise = () => {
   const { groupId, exerciseId } = useParams();
   const { data: editData } = useExerciseEditDetail(exerciseId!);
   const [errorMsg, setErrorMsg] = useState("");
-  const [searchParams] = useSearchParams();
-  const returnPath = searchParams.get("returnPath") ?? "";
 
   useEffect(() => {
     if (editData) {
@@ -160,7 +161,10 @@ export const CreateExercise = () => {
       try {
         if (exerciseId) {
           await updateExerciseApi(exerciseId, payload);
-          navigate(`/group/Mygroup/MyExerciseDetail/${exerciseId}`);
+          queryClient.invalidateQueries({ queryKey: ["exerciseEditDetail", exerciseId] });
+          queryClient.invalidateQueries({ queryKey: ["exerciseDetail"] });
+          // 수정 페이지를 히스토리에서 빼고 상세로 돌아가야 뒤로가기 때 수정 페이지가 다시 뜨지 않는다.
+          goBack(`/group/Mygroup/MyExerciseDetail/${exerciseId}`);
         } else {
           if (!groupId) {
             console.error("그룹정보가 올바르지 않습니다.");
@@ -168,8 +172,8 @@ export const CreateExercise = () => {
           }
           const data = await createExerciseApi(groupId, payload);
           addExercise(data);
-          navigate(`/group/${groupId}`);
           resetForm();
+          goBack(`/group/${groupId}`);
         }
       } catch (err) {
         if (axios.isAxiosError(err)) {
@@ -187,14 +191,12 @@ export const CreateExercise = () => {
   };
 
   const onBackClick = () => {
-    if (exerciseId) {
-      navigate(
-        `/group/Mygroup/MyExerciseDetail/${exerciseId}?returnPath=${returnPath}`,
-      );
-    } else {
-      navigate(`/group/${groupId}`);
-    }
     resetForm();
+    goBack(
+      exerciseId
+        ? `/group/Mygroup/MyExerciseDetail/${exerciseId}`
+        : `/group/${groupId}`,
+    );
   };
 
   return (
